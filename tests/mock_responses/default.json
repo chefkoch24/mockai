@@ -9,7 +9,7 @@
       "finish_reason": "stop",
       "message": {
         "role": "assistant",
-        "content": "AI is awesome"
+        "content": "MockAI is awesome"
       }
     }
   ],

@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 from ._default import get_default
@@ -8,7 +9,6 @@ class MockAI:
     def __init__(self):
         self.config = {}
         self.commands = {}
-
 
     def set_config(self, json_file_path: str):
         # Check if the file exists
@@ -28,7 +28,7 @@ class MockAI:
 
     def _get_commands(self):
         commands = {}
-        for k,v in self.config.items():
+        for k, v in self.config.items():
             if k != '_default':
                 path = os.path.join(os.getcwd(), v)
                 with open(path, 'r') as json_file:
@@ -39,14 +39,26 @@ class MockAI:
                         raise ValueError(f"Invalid JSON file: {e}")
         return commands
 
+    def stream_response(self, result):
+        text = result['choices'][0]['message']['content']
+        texts = text.split(' ')
+        for t in texts:
+            # Make a copy of the result dictionary to avoid mutating the original
+            new_result = copy.deepcopy(result)
+            new_result['choices'][0]['message']['content'] = t
+            yield new_result
 
-
-    def get_completion(self, message:str):
+    def get_completion(self, message: str, stream: bool):
         result = self.commands.get(message.strip())
         if result is None:
             # read default data structure to return
             result = self._get_default()
-        return result
+        if stream:
+            # If stream is True, return a generator that yields tokens
+            return self.stream_response(result)
+        else:
+            # If stream is False, return the result as it is
+            return result
 
     def _get_default(self):
         default = self.config.get('_default')

@@ -5,7 +5,7 @@ from .mock_ai import MockAI
 ####### ENVIRONMENT VARIABLES ###################
 mock_ai = MockAI()
 
-def mock_completion(messages: List, model: Optional[str] = None, **kwargs):
+def mock_completion(messages: List, model: Optional[str] = None, stream: bool=False, **kwargs):
     last_message = messages[-1]
     if isinstance(last_message, dict):
         if "content" in last_message:
@@ -25,7 +25,7 @@ def mock_completion(messages: List, model: Optional[str] = None, **kwargs):
     else:
         message = str(last_message)
 
-    return mock_ai.get_completion(message)
+    return mock_ai.get_completion(message, stream)
 
 
 def set_config(json_file_path: str):

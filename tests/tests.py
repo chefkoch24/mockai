@@ -1,4 +1,7 @@
 import json
+import types
+import typing
+from litellm import CustomStreamWrapper
 
 import pytest
 
@@ -36,3 +39,16 @@ def test_mock_completion():
     messages = []
     with pytest.raises(IndexError):
         mock_completion(messages)
+
+
+# TODO:
+def parse_mock_streaming(completion, model):
+    return CustomStreamWrapper(completion, model)
+
+def test_stream_mock_completion():
+    messages = ["/default"]
+    completion = mock_completion(messages, stream=True)
+    assert isinstance(completion, types.GeneratorType)
+
+    result = parse_mock_streaming(completion, 'gpt-3.5-turbo')
+
